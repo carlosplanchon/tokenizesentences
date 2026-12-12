@@ -8,7 +8,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/tokenizesentences.svg)](https://pypi.org/project/tokenizesentences/)
 [![Python versions](https://img.shields.io/pypi/pyversions/tokenizesentences.svg)](https://pypi.org/project/tokenizesentences/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/carlosplanchon/tokenizesentences)
+[![DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-0394de.svg?labelColor=1e1b1b)](https://deepwiki.com/carlosplanchon/tokenizesentences)
 
 ## installation
 ```
