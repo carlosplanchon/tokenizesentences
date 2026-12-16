@@ -12,14 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    # Bind to a GitHub Environment named "pypi". Add a required reviewer on it so a tag push
-    # cannot publish without manual approval, and configure the matching trusted publisher on PyPI.
-    environment: pypi
-    permissions:
-      id-token: write   # required for PyPI trusted publishing (OIDC), no stored token
-      contents: read
     steps:
       - uses: actions/checkout@v7
       # Catch the classic slip (tagging before committing the version bump) here, in seconds and
@@ -46,7 +40,31 @@ jobs:
           cd "${RUNNER_TEMP}"
           uv run --isolated --no-project --with "${GITHUB_WORKSPACE}"/dist/*.whl --with pytest --with hypothesis \
             pytest "${GITHUB_WORKSPACE}/tests" -q
-      # In GitHub Actions with id-token write, uv publishes via trusted publishing (OIDC).
-      # It fetches a short-lived, single-use token from PyPI, so nothing is stored anywhere.
+      - name: Upload the distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  # Kept apart from the build on purpose: this is the only job that can get a PyPI token,
+  # so it runs no build tool and installs no packages. It only downloads what the build job
+  # made and uploads it.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # Bind to a GitHub Environment named "pypi". Add a required reviewer on it so a tag push
+    # cannot publish without manual approval, and configure the matching trusted publisher on PyPI.
+    environment: pypi
+    permissions:
+      id-token: write   # required for PyPI trusted publishing (OIDC), no stored token
+    steps:
+      - name: Download the distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      # The action trades this job's OIDC token for a short-lived PyPI token (trusted publishing),
+      # so no token is stored anywhere. It also generates and uploads the attestations.
       - name: Publish to PyPI
-        run: uv publish --trusted-publishing always
+        uses: pypa/gh-action-pypi-publish@release/v1
