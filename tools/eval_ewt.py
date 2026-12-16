@@ -35,8 +35,8 @@ import sys
 import time
 import urllib.request
 from collections.abc import Callable
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 
 from tokenizesentences import tokenize_spans
 
@@ -86,7 +86,7 @@ def load_conllu() -> str:
 
 
 def print_provenance() -> None:
-    stamp = datetime.now(timezone.utc).date().isoformat()
+    stamp = datetime.now(UTC).date().isoformat()
     print(f"Fecha: {stamp} (UTC)")
     print(f"Python {platform.python_version()} en {platform.platform()}")
     print(f"Maquina: {platform.machine()}")
